@@ -38,7 +38,8 @@ public class WachterClient {
         }
 
         var httpMethod = resolveMethod(servletRequest);
-        log.info("-> Send request to {} {} | headers: {}", httpMethod, url, httpHeaders);
+        log.info("-> Send request to {} {} | headers: {}", httpMethod, url,
+                SensitiveHeadersMasker.mask(httpHeaders));
 
         var requestSpec = restClient.method(httpMethod)
                 .uri(url)
@@ -51,7 +52,7 @@ public class WachterClient {
         return requestSpec.exchange((request, response) -> {
             var status = response.getStatusCode();
             log.info("<- Receive response from {} {} | status: {}, headers: {}", httpMethod, url, status,
-                    response.getHeaders());
+                    SensitiveHeadersMasker.mask(response.getHeaders()));
             var responseBody = Objects.requireNonNullElse(response.bodyTo(byte[].class), EMPTY_BODY);
             var responseHeaders = TraceHeaderNormalizer.normalizeResponse(response.getHeaders());
             return new WachterClientResponse(status, responseHeaders, responseBody);

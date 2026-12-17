@@ -187,6 +187,7 @@ class WachterIntegrationTest extends AbstractKeycloakOpenIdAsWiremockConfig {
                 .filter(event -> event.getFormattedMessage().startsWith("-> Send request"))
                 .findFirst()
                 .orElseThrow();
+        assertFalse(sendLog.getFormattedMessage().contains(jwtClaims.get("email").asString()));
         var mdc = sendLog.getMDCPropertyMap();
         assertEquals(jwtClaims.get("sub").asString(),
                 mdc.get("rpc.server.metadata.user-identity.id"));
